@@ -28,14 +28,16 @@
       for package in ${pkgs.lib.escapeShellArgs packages}; do
         ar p "$package" data.tar.xz | tar -xJ -C "$out" --no-same-owner
       done
-      cd "$out/usr/lib/x86_64-linux-gnu"
-      for link in *.so; do
-        if test -L "$link"; then
-          target=$(readlink "$link")
-          case "$target" in
-            /lib/*) ln -sfn "../../..$target" "$link" ;;
-          esac
-        fi
+      while IFS= read -r -d "" link; do
+        target=$(readlink "$link")
+        ln -sfnr "$out$target" "$link"
+      done < <(find "$out" -type l -lname '/*' -print0)
+      for link in "$out"/usr/lib/gcc/*/*/libgcc_s.so.1 "$out"/lib64/ld-linux-x86-64.so.2; do
+        resolved=$(realpath -e "$link")
+        case "$resolved" in
+          "$out"/*) ;;
+          *) echo "Target library resolves outside the sysroot: $link" >&2; exit 1 ;;
+        esac
       done
     '';
 in
