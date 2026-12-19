@@ -10,6 +10,9 @@ objects, libc and D-Bus development files together. Linking with host libraries
 can require newer symbol versions even when the SDK source stays unchanged.
 Run the finished helper with the target loader before signing the artifact.
 
+Pin the Wren revision used to build wrentool. Both the release check and the
+signing job need the same manifest format, even if Wren changes between jobs.
+
 ## File Index
 
 This overview holds the current design.

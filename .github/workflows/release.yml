@@ -14,8 +14,7 @@ permissions:
 
 env:
   RUST_VERSION: 1.99.1
-  ODIN_TAG: dev-2026-11a
-  ODIN_SHA256: 65c9f6e97d6f8a30930e151f270ce5aeaa98fe8b2ba49fe067394e2af04f7618
+  WREN_REVISION: 793b3153b16a602b3f7058c2230c228d37c9858c
 
 jobs:
   # The tag says the version of Cargo.toml, and CHANGELOG.md has its section with no fragment left.
@@ -31,16 +30,19 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: sachahjkl/wren
+          ref: ${{ env.WREN_REVISION }}
           path: wren
-      - name: wrentool (Wren's tool, Odin dev-2026-11a)
+      - uses: DeterminateSystems/nix-installer-action@v16
+      - &build-wrentool
+        name: Build wrentool
+        working-directory: wren
         run: |
-          git -C wren submodule update --init --depth 1 ext/gui_toolkit
-          curl -fsSL --retry 5 --retry-all-errors --retry-delay 10 -o "$RUNNER_TEMP/odin.tar.gz" "https://github.com/odin-lang/Odin/releases/download/$ODIN_TAG/odin-linux-amd64-$ODIN_TAG.tar.gz"
-          echo "$ODIN_SHA256  $RUNNER_TEMP/odin.tar.gz" | sha256sum -c -
-          mkdir -p "$RUNNER_TEMP/odin" && tar -xzf "$RUNNER_TEMP/odin.tar.gz" -C "$RUNNER_TEMP/odin"
-          odin="$(find "$RUNNER_TEMP/odin" -maxdepth 2 -name odin -type f | head -1)"
-          mkdir -p wren/build
-          (cd wren && "$odin" build src/tools/wrentool -collection:wb=src -collection:toolkit=ext/gui_toolkit/src -out:build/wrentool)
+          git submodule update --init --depth 1 ext/trame
+          mkdir -p build
+          nix shell --inputs-from . .#formula nixpkgs#gcc -c bash -ec '
+            formula build --emit obj --collection wb=src --collection trame=ext/trame/src --collection vendor=ext/trame/vendor src/tools/wrentool -o build/wrentool.o
+            cc -no-pie build/wrentool.o -lm -ldl -lpthread -o build/wrentool
+          '
       - name: Check the version and the changelog
         id: version
         env:
@@ -122,16 +124,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: sachahjkl/wren
+          ref: ${{ env.WREN_REVISION }}
           path: wren
-      - name: wrentool (Wren's tool, Odin dev-2026-11a)
-        run: |
-          git -C wren submodule update --init --depth 1 ext/gui_toolkit
-          curl -fsSL --retry 5 --retry-all-errors --retry-delay 10 -o "$RUNNER_TEMP/odin.tar.gz" "https://github.com/odin-lang/Odin/releases/download/$ODIN_TAG/odin-linux-amd64-$ODIN_TAG.tar.gz"
-          echo "$ODIN_SHA256  $RUNNER_TEMP/odin.tar.gz" | sha256sum -c -
-          mkdir -p "$RUNNER_TEMP/odin" && tar -xzf "$RUNNER_TEMP/odin.tar.gz" -C "$RUNNER_TEMP/odin"
-          odin="$(find "$RUNNER_TEMP/odin" -maxdepth 2 -name odin -type f | head -1)"
-          mkdir -p wren/build
-          (cd wren && "$odin" build src/tools/wrentool -collection:wb=src -collection:toolkit=ext/gui_toolkit/src -out:build/wrentool)
+      - uses: DeterminateSystems/nix-installer-action@v16
+      - *build-wrentool
       - uses: actions/download-artifact@v4
         with:
           pattern: wren-vault-*-x64

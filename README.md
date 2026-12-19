@@ -67,7 +67,7 @@ What a release publishes:
 | `SHA256SUMS.txt` | the SHA-256 of the programs |
 
 The signing key is wren-vault's own, not Wren's. Its private half is the secret `WREN_VAULT_SIGNING_KEY` of this
-repository; its public half is built into Wren (`src/vault/pin/pin.odin`). `wrentool vault sign` refuses another key.
+repository; its public half is built into Wren (`src/vault/pin/pin.fm`). `wrentool vault sign` refuses another key.
 
 To check a program by hand: `sha256sum -c SHA256SUMS.txt`, or `wrentool vault pin X.Y.Z` in a Wren checkout, which
 checks the signatures.
