@@ -8,6 +8,11 @@ moves the fragments here.
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-19
+
+### Fixed
+- **Linux startup**: The distributed helper now starts on systems with glibc 2.28 and the D-Bus library.
+
 ## [0.5.1] - 2026-11-25
 
 ### Fixed
@@ -35,6 +40,7 @@ moves the fragments here.
 - **Logins refused for a missing client version**: every token request now carries the `Bitwarden-Client-Version` header, without which the server answers "No client version header found".
 - **Logging in with a password works**: the token request now carries the account's email in the `Auth-Email` header, which the Bitwarden server requires; without it, every password login was refused.
 
-[Unreleased]: https://github.com/sachahjkl/wren-vault/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/sachahjkl/wren-vault/compare/v0.5.2...HEAD
+[0.5.2]: https://github.com/sachahjkl/wren-vault/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/sachahjkl/wren-vault/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/sachahjkl/wren-vault/releases/tag/v0.5.0
