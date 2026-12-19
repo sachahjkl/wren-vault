@@ -24,7 +24,9 @@ path = "src/main.rs"
 [dependencies]
 bitwarden-api-api = { git = "https://github.com/bitwarden/sdk-internal", rev = "300aea5933ef3bc139e430575b6868b9a9b1d4a7" }
 bitwarden-auth = { git = "https://github.com/bitwarden/sdk-internal", rev = "300aea5933ef3bc139e430575b6868b9a9b1d4a7" }
-bitwarden-core = { git = "https://github.com/bitwarden/sdk-internal", rev = "300aea5933ef3bc139e430575b6868b9a9b1d4a7", features = ["internal"] }
+bitwarden-core = { git = "https://github.com/bitwarden/sdk-internal", rev = "300aea5933ef3bc139e430575b6868b9a9b1d4a7", features = [
+  "internal",
+] }
 bitwarden-crypto = { git = "https://github.com/bitwarden/sdk-internal", rev = "300aea5933ef3bc139e430575b6868b9a9b1d4a7" }
 bitwarden-crypto-sync-handler = { git = "https://github.com/bitwarden/sdk-internal", rev = "300aea5933ef3bc139e430575b6868b9a9b1d4a7" }
 # The SDK's passkey authenticator: it finds the vault's passkeys of a site and signs a page's assertion with one.
@@ -34,7 +36,10 @@ bitwarden-state = { git = "https://github.com/bitwarden/sdk-internal", rev = "30
 bitwarden-sync = { git = "https://github.com/bitwarden/sdk-internal", rev = "300aea5933ef3bc139e430575b6868b9a9b1d4a7" }
 bitwarden-vault = { git = "https://github.com/bitwarden/sdk-internal", rev = "300aea5933ef3bc139e430575b6868b9a9b1d4a7" }
 async-trait = "0.1.89"
-chrono = { version = "0.4.42", default-features = false, features = ["clock", "std"] }
+chrono = { version = "0.4.42", default-features = false, features = [
+  "clock",
+  "std",
+] }
 # The PIN's check of the user key (sdk.rs, pin_check_of): HMAC-SHA-256, the versions the SDK already links.
 hmac = "0.12.1"
 sha2 = "0.10.9"
@@ -42,7 +47,14 @@ sha2 = "0.10.9"
 keyring-core = "1.0.1"
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = "1.0.145"
-tokio = { version = "1.48.0", features = ["rt-multi-thread", "io-std", "io-util", "sync", "macros", "time"] }
+tokio = { version = "1.48.0", features = [
+  "rt-multi-thread",
+  "io-std",
+  "io-util",
+  "sync",
+  "macros",
+  "time",
+] }
 url = "2.5.7"
 uuid = { version = "1.18.1", features = ["v4", "serde"] }
 zeroize = "1.8.2"
@@ -53,13 +65,17 @@ libc = "0.2.177"
 # Linux: the Secret Service (GNOME Keyring, KWallet) through libdbus, synchronous: the helper calls it on tokio's
 # blocking threads. `crypto-rust`: the session encryption in Rust, no OpenSSL.
 [target.'cfg(target_os = "linux")'.dependencies]
-dbus-secret-service-keyring-store = { version = "1.0.1", features = ["crypto-rust"] }
+dbus-secret-service-keyring-store = { version = "1.0.1", features = [
+  "crypto-rust",
+] }
 
 # Windows: the Credential Manager (DPAPI, bound to the user's account); the time since the boot (boot.rs), the version the
 # keyring store already links.
 [target.'cfg(windows)'.dependencies]
 windows-native-keyring-store = { version = "1.1.0", default-features = false }
-windows-sys = { version = "0.61.2", features = ["Win32_System_SystemInformation"] }
+windows-sys = { version = "0.61.2", features = [
+  "Win32_System_SystemInformation",
+] }
 
 [dev-dependencies]
 # The tests check a passkey assertion as a site does: the P-256 version of bitwarden-fido, SHA-256 of the rp id.

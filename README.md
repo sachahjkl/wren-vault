@@ -51,7 +51,8 @@ release. It is a build tool: none of its code goes into this program. The design
 2. Here: commit, `git tag -a vX.Y.Z -m "wren-vault X.Y.Z"`, push the branch and the tag.
 3. `.github/workflows/release.yml` checks the tag against `Cargo.toml` and `CHANGELOG.md`
    (`wrentool vault check-release`), runs `cargo test --locked` and `cargo build --release --locked` on Windows
-   (`windows-2025`) and on Linux (`debian:bookworm`, glibc 2.36), signs the manifests (`wrentool vault sign`) and
+   (`windows-2025`) and Linux. The Linux job builds with `nix develop .#distribution`.
+   It starts the final executable with glibc 2.28 before the signing job signs the manifests (`wrentool vault sign`) and
    publishes the release with the section of `CHANGELOG.md` as its notes.
 4. In the Wren checkout: `wrentool vault pin X.Y.Z` checks the signed manifests and writes `vault.version`, the
    release that Wren then runs and ships.

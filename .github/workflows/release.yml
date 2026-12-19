@@ -78,32 +78,30 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  # In Debian 12: its glibc 2.36 is the oldest a Linux build of Wren needs, so the program starts wherever Wren does.
   linux:
     needs: check
     runs-on: ubuntu-24.04
-    container: debian:bookworm
     timeout-minutes: 60
     steps:
-      - name: Debian's packages
-        run: |
-          apt-get update -qq
-          apt-get install -y -qq --no-install-recommends git ca-certificates curl build-essential pkg-config libdbus-1-dev >/dev/null
       - uses: actions/checkout@v4
-      - name: Rust
-        run: |
-          export RUSTUP_HOME="$HOME/.rustup" CARGO_HOME="$HOME/.cargo"
-          echo "RUSTUP_HOME=$RUSTUP_HOME" >> "$GITHUB_ENV"; echo "CARGO_HOME=$CARGO_HOME" >> "$GITHUB_ENV"
-          curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors https://sh.rustup.rs | sh -s -- -y -q --profile minimal --default-toolchain "$RUST_VERSION"
-          echo "$CARGO_HOME/bin" >> "$GITHUB_PATH"
+      - uses: DeterminateSystems/nix-installer-action@v16
       - name: Test
-        run: cargo test --locked
-      - name: Build
+        run: nix develop --no-write-lock-file -c cargo test --locked
+      - name: Build and verify the Linux distribution
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
         run: |
-          cargo build --release --locked
-          mkdir -p dist
-          cp target/release/wren-vault "dist/wren-vault-${{ needs.check.outputs.version }}-linux-x64"
-          ldd "dist/wren-vault-${{ needs.check.outputs.version }}-linux-x64"
+          nix develop .#distribution --no-write-lock-file -c bash -euo pipefail <<'BUILD'
+          cargo build --release --locked --target x86_64-unknown-linux-gnu
+          artifact="dist/wren-vault-$VERSION-linux-x64"
+          install -Dm755 target/x86_64-unknown-linux-gnu/release/wren-vault "$artifact"
+          readelf -WldV "$artifact" > target/distribution.elf
+          grep -F '[Requesting program interpreter: /lib64/ld-linux-x86-64.so.2]' target/distribution.elf
+          if grep -E 'RPATH|RUNPATH|/nix/store/' target/distribution.elf; then exit 1; fi
+          lib="$VAULT_SYSROOT/lib/x86_64-linux-gnu"
+          LD_BIND_NOW=1 timeout 15 "$lib/ld-2.28.so" --inhibit-cache \
+            --library-path "$lib:$VAULT_SYSROOT/usr/lib/x86_64-linux-gnu" "$artifact" </dev/null
+          BUILD
       - uses: actions/upload-artifact@v4
         with:
           name: wren-vault-linux-x64

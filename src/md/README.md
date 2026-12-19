@@ -4,6 +4,12 @@ Wren starts a separate helper and talks to it through framed messages. This keep
 dependencies outside the browser. The browser pins the published artifact, so a change to the
 build environment needs a new signed release even if the protocol stays the same.
 
+Linux distribution builds use a separate target even on an amd64 Linux host.
+Host build scripts need the host loader. The helper uses Debian 10 startup
+objects, libc and D-Bus development files together. Linking with host libraries
+can require newer symbol versions even when the SDK source stays unchanged.
+Run the finished helper with the target loader before signing the artifact.
+
 ## File Index
 
 This overview holds the current design.

@@ -27,6 +27,7 @@
 
     # The Rust of Wren's flake: one toolchain for the browser and its helper.
     rust = pkgs.rust-bin.stable."1.99.1";
+    linuxCC = import ./nix/linux.nix {inherit pkgs;};
     rustPlatform = pkgs.makeRustPlatform {
       cargo = rust.minimal;
       rustc = rust.minimal;
@@ -76,15 +77,26 @@
 
     # (the package's build runs `cargo test`: the codec, the matching, the state file, the mock-server logins)
     checks.${system} = {
+      linux-cc = linuxCC;
       inherit wren-vault;
       pre-commit = preCommit;
     };
 
     formatter.${system} = pkgs.alejandra;
 
-    devShells.${system}.default = pkgs.mkShell {
-      packages = [rust.default pkgs.pkg-config pkgs.dbus] ++ preCommit.enabledPackages;
-      inherit (preCommit) shellHook;
+    devShells.${system} = {
+      default = pkgs.mkShell {
+        packages = [rust.default pkgs.pkg-config pkgs.dbus] ++ preCommit.enabledPackages;
+        inherit (preCommit) shellHook;
+      };
+      distribution = pkgs.mkShell {
+        packages = [rust.minimal pkgs.pkg-config-unwrapped pkgs.binutils-unwrapped];
+        CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER = "${linuxCC}/bin/vault-cc";
+        CC_x86_64_unknown_linux_gnu = "${linuxCC}/bin/vault-cc";
+        PKG_CONFIG_SYSROOT_DIR_x86_64_unknown_linux_gnu = "${linuxCC.sysroot}";
+        PKG_CONFIG_LIBDIR_x86_64_unknown_linux_gnu = "${linuxCC.sysroot}/usr/lib/x86_64-linux-gnu/pkgconfig";
+        VAULT_SYSROOT = "${linuxCC.sysroot}";
+      };
     };
   };
 }

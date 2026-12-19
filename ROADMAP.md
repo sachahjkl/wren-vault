@@ -2,7 +2,7 @@
 
 ## Now
 
-- **Linux distribution.** Keep the helper compatible with the same systems as Wren.
+- **Browser integration.** Check the signed Linux helper inside the next Wren package.
 
 ## Next
 
