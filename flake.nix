@@ -44,7 +44,13 @@
       };
       # the Secret Service store of the tokens links libdbus (found with pkg-config)
       nativeBuildInputs = [pkgs.pkg-config];
-      buildInputs = [pkgs.dbus];
+      buildInputs = [pkgs.dbus pkgs.sqlite];
+      # The SDK permits the tests' local HTTP servers only with debug assertions.
+      checkType = "debug";
+      # The SDK initializes its certificate verifier even for local tests.
+      preCheck = ''
+        export SSL_CERT_FILE="${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt"
+      '';
       meta = {
         description = "The Vault helper of the Wren browser";
         license = pkgs.lib.licenses.gpl3Only;

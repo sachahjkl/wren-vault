@@ -13,6 +13,10 @@ Run the finished helper with the target loader before signing the artifact.
 Pin the Wren revision used to build wrentool. Both the release check and the
 signing job need the same manifest format, even if Wren changes between jobs.
 
+The SDK requires HTTPS in release builds. The test suite uses local HTTP
+servers, so Nix runs it with debug assertions, as in the release workflow.
+The installed helper still uses the release profile.
+
 ## File Index
 
 This overview holds the current design.
